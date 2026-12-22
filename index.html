@@ -559,12 +559,15 @@ function renderAbout(){
   const nMv = P.filter(p => p.o==="mv").length, nAj = P.length - nMv;
   const nPos = P.reduce((n,p) => n + Object.keys(p.s).length, 0);
   const nSrc = P.reduce((n,p) => n + Object.values(p.s).reduce((m,s) => m + s.srcs.length, 0), 0);
+  const vc = Object.keys(CANDIDATS).filter(c => P.some(p => p.s[c]?.v)).map(lastName);
+  const verif = {n: P.reduce((n,p) => n + Object.values(p.s).filter(s => s.v).length, 0), noms: esc(vc.length > 1 ? vc.slice(0,-1).join(", ") + " et " + vc.at(-1) : vc.join(""))};
   const counts = Object.keys(CANDIDATS).map(c => [c, P.filter(p => p.s[c]).length]).sort((a,b)=>b[1]-a[1]);
   view.innerHTML = `<div class="prose"><h2>Comment ça marche</h2>
     <p class="lede">Données mises à jour le ${esc(DATA.date)}. ${P.length} propositions, ${Object.keys(CANDIDATS).length} candidats, ${nPos} positions sourcées, ${nSrc} sources.</p>
     <h3>D'où viennent les données</h3>
     <p>${nMv} propositions et leurs positions viennent de <a href="https://monvote2027.fr/donnees" target="_blank" rel="noopener">MonVote2027</a>, site bénévole et sans publicité qui publie ses données sous licence ouverte. Chaque position y est rattachée à des sources : programmes, articles, interviews, votes au Parlement.</p>
     <p>${nAj} propositions ont été ajoutées ici à partir d'articles de presse et de votes au Parlement (retraites au-delà de 64 ans, Ukraine, nucléaire, jours de carence, réseaux sociaux pour les mineurs, nombre de parlementaires…), là où MonVote2027 n'a pas de question équivalente. Certains sujets ont été repérés grâce au Quizz du Berger, mais ses positions, non sourcées, ne sont pas reprises.</p>
+    <p>${verif.n} positions de ${verif.noms} ont aussi été vérifiées dans leur programme officiel ou celui de leur parti. L'extrait exact est affiché en premier, et une position revue est signalée. En cas d'écart avec MonVote2027, c'est le programme qui est retenu.</p>
     <p>Une position sans aucune source n'est pas prise en compte.</p>
     <h3>Le vote</h3>
     <p>Glisse à droite si tu es d'accord, à gauche si tu ne l'es pas, vers le bas si tu n'as pas d'avis. L'étoile marque un coup de cœur. Les candidats restent cachés jusqu'à ton vote.</p>
